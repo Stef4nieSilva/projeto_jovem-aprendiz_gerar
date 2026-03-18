@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projeto Gerar — Onboarding Live</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0810;
+  --bg2: #0f0c18;
+  --surface: #16112a;
+  --surface2: #1e1838;
+  --surface3: #251f42;
+  --border: #2e2550;
+  --border2: #3d3468;
+  --purple: #8b5cf6;
+  --purple-light: #a78bfa;
+  --purple-glow: rgba(139,92,246,0.18);
+  --purple-dim: #6d44d6;
+  --pink: #d946a8;
+  --teal: #2dd4b0;
+  --gold: #f59e0b;
+  --text: #e8e4f8;
+  --muted: #7c6ea8;
+  --muted2: #a89dc8;
+  --radius: 16px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.6; overflow-x: hidden; }
+body::before { content:''; position:fixed; inset:0; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"); pointer-events:none; z-index:0; opacity:0.4; }
+.blob1,.blob2 { position:fixed; border-radius:50%; filter:blur(120px); pointer-events:none; z-index:0; }
+.blob1 { width:500px; height:500px; background:rgba(139,92,246,0.12); top:-100px; right:-100px; }
+.blob2 { width:400px; height:400px; background:rgba(217,70,168,0.07); bottom:200px; left:-100px; }
+
+nav { position:sticky; top:0; z-index:200; background:rgba(10,8,16,0.88); backdrop-filter:blur(20px); border-bottom:1px solid var(--border); padding:0 40px; display:flex; align-items:center; justify-content:space-between; height:58px; }
+.nav-logo { font-family:'Syne',sans-serif; font-weight:800; font-size:15px; }
+.nav-logo em { color:var(--purple-light); font-style:normal; }
+.nav-links { display:flex; gap:4px; }
+.nav-links a { text-decoration:none; color:var(--muted); font-size:13px; padding:6px 14px; border-radius:40px; transition:all .2s; font-weight:500; }
+.nav-links a:hover { color:var(--text); background:var(--surface2); }
+
+.hero { min-height:88vh; display:flex; flex-direction:column; justify-content:center; padding:80px 40px 60px; max-width:960px; margin:0 auto; position:relative; z-index:1; }
+.hero-tag { display:inline-flex; align-items:center; gap:8px; background:var(--purple-glow); border:1px solid var(--border2); color:var(--purple-light); font-size:11px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; padding:6px 16px; border-radius:40px; margin-bottom:32px; width:fit-content; }
+.hero-tag .dot { width:6px; height:6px; background:var(--purple); border-radius:50%; animation:pulse 1.8s infinite; box-shadow:0 0 6px var(--purple); }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.7)} }
+h1 { font-family:'Syne',sans-serif; font-size:clamp(38px,6vw,70px); font-weight:800; line-height:1.05; letter-spacing:-1.5px; margin-bottom:28px; }
+h1 .line2 { color:var(--purple-light); display:block; }
+.hero-desc { font-size:17px; color:var(--muted2); max-width:560px; margin-bottom:48px; font-weight:300; }
+.hero-desc strong { color:var(--text); font-weight:500; }
+.hero-meta { display:flex; gap:40px; flex-wrap:wrap; }
+.meta-label { font-size:11px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+.meta-value { font-family:'Syne',sans-serif; font-weight:700; font-size:15px; color:var(--purple-light); }
+
+section { max-width:960px; margin:0 auto; padding:80px 40px; border-top:1px solid var(--border); position:relative; z-index:1; }
+.section-num { font-family:'Syne',sans-serif; font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:16px; }
+h2 { font-family:'Syne',sans-serif; font-size:clamp(26px,3.5vw,42px); font-weight:800; letter-spacing:-0.8px; line-height:1.1; margin-bottom:20px; }
+h2 .p { color:var(--purple-light); } h2 .t { color:var(--teal); } h2 .pk { color:var(--pink); } h2 .g { color:var(--gold); }
+.lead { font-size:16px; color:var(--muted2); font-weight:300; max-width:560px; margin-bottom:48px; }
+.lead strong { color:var(--text); font-weight:500; }
+
+/* FLOW */
+.problem-flow { display:flex; flex-direction:column; }
+.flow-step { display:flex; gap:24px; align-items:flex-start; padding:24px 0; }
+.flow-left { display:flex; flex-direction:column; align-items:center; flex-shrink:0; width:48px; }
+.flow-icon { width:48px; height:48px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:20px; border:1.5px solid var(--border); background:var(--surface); }
+.flow-icon.ok { border-color:#3d8c6a; background:#0f2a20; }
+.flow-icon.problem { border-color:#8c3d3d; background:#2a0f0f; }
+.flow-icon.limbo { border-color:#7a6a2a; background:#261f0a; }
+.flow-connector { width:1px; flex:1; min-height:24px; background:var(--border); }
+.flow-content { padding-top:8px; }
+.flow-title { font-family:'Syne',sans-serif; font-weight:700; font-size:15px; margin-bottom:6px; }
+.flow-desc { color:var(--muted2); font-size:14px; font-weight:300; }
+.problem-card { margin-top:40px; background:rgba(139,92,246,0.08); border:1.5px solid var(--border2); border-radius:var(--radius); padding:28px 32px; display:flex; gap:20px; align-items:flex-start; }
+.problem-icon { font-size:32px; flex-shrink:0; line-height:1; margin-top:2px; }
+.problem-title { font-family:'Syne',sans-serif; font-weight:700; font-size:18px; margin-bottom:8px; color:var(--purple-light); }
+.problem-body { font-size:14px; color:var(--muted2); line-height:1.65; font-weight:300; }
+.problem-body strong { color:var(--text); font-weight:500; }
+
+/* IMPACT */
+.impact-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:40px; }
+.impact-card { background:var(--surface); border:1.5px solid var(--border); border-radius:var(--radius); padding:28px 24px; }
+.impact-num { font-family:'Syne',sans-serif; font-size:36px; font-weight:800; letter-spacing:-1px; line-height:1; margin-bottom:8px; }
+.impact-num.p { color:var(--purple-light); } .impact-num.t { color:var(--teal); } .impact-num.pk { color:var(--pink); }
+.impact-label { font-size:13px; color:var(--muted); font-weight:300; }
+.impact-label strong { display:block; color:var(--text); font-weight:500; font-size:14px; margin-bottom:2px; }
+
+/* SOLUTION */
+.solution-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+.solution-card { background:var(--surface); border:1.5px solid var(--border); border-radius:var(--radius); padding:36px 32px; position:relative; overflow:hidden; transition:transform .2s,box-shadow .2s; }
+.solution-card:hover { transform:translateY(-3px); box-shadow:0 12px 40px rgba(139,92,246,0.15); }
+.solution-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+.sol-a::before { background:linear-gradient(90deg,var(--purple),var(--pink)); }
+.sol-b::before { background:linear-gradient(90deg,var(--teal),var(--purple-light)); }
+.sol-tag { display:inline-block; font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; padding:4px 10px; border-radius:40px; margin-bottom:20px; }
+.sol-a .sol-tag { background:var(--purple-glow); color:var(--purple-light); border:1px solid var(--border2); }
+.sol-b .sol-tag { background:rgba(45,212,176,0.1); color:var(--teal); border:1px solid rgba(45,212,176,0.3); }
+.sol-title { font-family:'Syne',sans-serif; font-weight:700; font-size:19px; letter-spacing:-0.3px; margin-bottom:12px; line-height:1.2; }
+.sol-desc { font-size:14px; color:var(--muted2); font-weight:300; margin-bottom:28px; line-height:1.65; }
+.sol-desc strong { color:var(--text); font-weight:500; }
+.sol-steps { display:flex; flex-direction:column; gap:10px; }
+.sol-step { display:flex; gap:12px; align-items:flex-start; }
+.sol-step-num { width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; flex-shrink:0; margin-top:1px; }
+.sol-a .sol-step-num { background:var(--purple-glow); color:var(--purple-light); }
+.sol-b .sol-step-num { background:rgba(45,212,176,0.1); color:var(--teal); }
+.sol-step-text { font-size:13px; color:var(--muted2); font-weight:300; line-height:1.5; }
+.sol-step-text strong { color:var(--text); font-weight:500; }
+
+/* IDEAL FLOW */
+.ideal-flow { display:grid; grid-template-columns:repeat(5,1fr); gap:0; margin-top:40px; }
+.ideal-step { display:flex; flex-direction:column; align-items:center; text-align:center; position:relative; }
+.ideal-step:not(:last-child)::after { content:'→'; position:absolute; right:-14px; top:20px; font-size:18px; color:var(--border2); z-index:1; }
+.ideal-icon-wrap { width:48px; height:48px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:20px; margin-bottom:12px; border:1.5px solid var(--border); background:var(--surface); position:relative; }
+.ideal-icon-wrap.highlight { border-color:var(--purple); background:var(--purple-glow); box-shadow:0 0 16px rgba(139,92,246,0.3); }
+.ideal-step-label { font-size:11px; font-weight:600; letter-spacing:0.3px; margin-bottom:4px; }
+.ideal-step-sub { font-size:11px; color:var(--muted); font-weight:300; line-height:1.4; }
+.new-badge { position:absolute; top:-8px; right:-8px; background:var(--purple); color:#fff; font-size:8px; font-weight:700; letter-spacing:0.5px; text-transform:uppercase; padding:2px 5px; border-radius:40px; }
+
+/* RESULTS */
+.result-list { display:flex; flex-direction:column; gap:16px; }
+.result-item { display:flex; gap:20px; align-items:flex-start; padding:20px 24px; background:var(--surface); border:1.5px solid var(--border); border-radius:12px; transition:border-color .2s; }
+.result-item:hover { border-color:var(--border2); }
+.result-emoji { font-size:24px; flex-shrink:0; line-height:1; margin-top:2px; }
+.result-title { font-weight:500; font-size:15px; margin-bottom:4px; }
+.result-desc { font-size:13px; color:var(--muted2); font-weight:300; }
+
+/* SOBRE */
+.sobre-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+.sobre-card { background:var(--surface); border:1.5px solid var(--border); border-radius:var(--radius); padding:28px 28px; }
+.sobre-title { font-family:'Syne',sans-serif; font-weight:700; font-size:12px; letter-spacing:1px; text-transform:uppercase; color:var(--muted); margin-bottom:16px; }
+.sobre-body { font-size:14px; color:var(--muted2); font-weight:300; line-height:1.65; }
+.sobre-body strong { color:var(--text); font-weight:500; }
+.sobre-body p+p { margin-top:10px; }
+.tag-row { display:flex; flex-wrap:wrap; gap:8px; }
+.tag { padding:5px 14px; border-radius:40px; font-size:12px; font-weight:500; border:1.5px solid var(--border); color:var(--muted); }
+.tag.p { border-color:var(--border2); background:var(--purple-glow); color:var(--purple-light); }
+.tag.t { border-color:rgba(45,212,176,0.3); background:rgba(45,212,176,0.08); color:var(--teal); }
+.tag.g { border-color:rgba(245,158,11,0.3); background:rgba(245,158,11,0.08); color:var(--gold); }
+
+/* ══ SIMULATOR ══ */
+.sim-wrapper { margin-top:48px; display:flex; gap:48px; align-items:flex-start; flex-wrap:wrap; }
+.phone-shell { flex-shrink:0; width:300px; height:620px; background:#0d0b1a; border-radius:44px; border:2px solid var(--border2); box-shadow:0 0 0 6px var(--bg),0 0 60px rgba(139,92,246,0.25); overflow:hidden; position:relative; }
+.phone-notch { position:absolute; top:0; left:50%; transform:translateX(-50%); width:100px; height:26px; background:#0d0b1a; border-bottom-left-radius:18px; border-bottom-right-radius:18px; z-index:10; border-bottom:2px solid var(--border); }
+.phone-screen { width:100%; height:100%; background:var(--bg2); position:relative; overflow:hidden; }
+
+.sim-screen { position:absolute; inset:0; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; opacity:0; pointer-events:none; transition:opacity .35s ease,transform .35s ease; transform:translateX(40px); }
+.sim-screen::-webkit-scrollbar { width:3px; }
+.sim-screen::-webkit-scrollbar-thumb { background:var(--border2); border-radius:3px; }
+.sim-screen.active { opacity:1; pointer-events:all; transform:translateX(0); }
+.sim-screen.exit { opacity:0; transform:translateX(-40px); }
+
+/* Screen pay */
+.s-pay { padding:44px 20px 28px; display:flex; flex-direction:column; align-items:center; text-align:center; min-height:100%; }
+.s-pay .brand { font-family:'Syne',sans-serif; font-weight:800; font-size:15px; color:var(--purple-light); margin-bottom:20px; letter-spacing:1px; text-transform:uppercase; }
+.order-box { background:var(--surface); border:1px solid var(--border); border-radius:14px; width:100%; padding:16px; margin-bottom:14px; text-align:left; }
+.order-label { font-size:10px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+.order-title { font-family:'Syne',sans-serif; font-weight:700; font-size:14px; margin-bottom:3px; }
+.order-sub { font-size:11px; color:var(--muted2); }
+.price { font-family:'Syne',sans-serif; font-size:26px; font-weight:800; color:var(--purple-light); margin:10px 0 3px; }
+.price-sub { font-size:11px; color:var(--muted); margin-bottom:16px; }
+
+.sim-btn { width:100%; padding:13px; border:none; border-radius:14px; cursor:pointer; font-family:'Syne',sans-serif; font-weight:700; font-size:13px; letter-spacing:0.3px; transition:all .2s; position:relative; overflow:hidden; flex-shrink:0; margin-top:auto; }
+.sim-btn.primary { background:linear-gradient(135deg,var(--purple),var(--purple-dim)); color:#fff; box-shadow:0 4px 20px rgba(139,92,246,0.4); }
+.sim-btn.primary:hover { transform:translateY(-1px); box-shadow:0 6px 28px rgba(139,92,246,0.5); }
+.sim-btn.primary:active { transform:translateY(0); }
+.ripple { position:absolute; border-radius:50%; background:rgba(255,255,255,0.25); transform:scale(0); animation:ripple .5s linear; pointer-events:none; }
+@keyframes ripple { to { transform:scale(4); opacity:0; } }
+
+/* Screen confirm */
+.s-confirm { padding:44px 20px 28px; display:flex; flex-direction:column; align-items:center; text-align:center; min-height:100%; }
+.checkmark-wrap { width:68px; height:68px; border-radius:50%; background:rgba(45,212,176,0.12); border:2px solid var(--teal); display:flex; align-items:center; justify-content:center; font-size:28px; margin:10px auto 12px; animation:popIn .5s cubic-bezier(.175,.885,.32,1.275); flex-shrink:0; }
+@keyframes popIn { from{transform:scale(0);opacity:0} to{transform:scale(1);opacity:1} }
+.conf-title { font-family:'Syne',sans-serif; font-weight:800; font-size:18px; margin-bottom:6px; }
+.conf-sub { font-size:12px; color:var(--muted2); font-weight:300; margin-bottom:16px; line-height:1.5; }
+.wpp-msg { background:var(--surface); border:1px solid var(--border); border-radius:14px; width:100%; padding:12px 14px; text-align:left; margin-bottom:14px; }
+.wpp-header { display:flex; align-items:center; gap:8px; margin-bottom:8px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+.wpp-avatar { width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,var(--purple),var(--pink)); display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0; }
+.wpp-sender { font-size:11px; font-weight:600; color:var(--purple-light); }
+.wpp-time { font-size:10px; color:var(--muted); margin-left:auto; }
+.wpp-text { font-size:11.5px; color:var(--muted2); line-height:1.6; font-weight:300; }
+.wpp-text strong { color:var(--text); font-weight:500; }
+
+/* Screen info */
+.s-info { padding:44px 20px 28px; display:flex; flex-direction:column; min-height:100%; }
+.info-hero { background:linear-gradient(135deg,rgba(139,92,246,0.15),rgba(217,70,168,0.1)); border:1px solid var(--border2); border-radius:14px; padding:16px; margin-bottom:12px; text-align:center; }
+.info-emoji { font-size:30px; margin-bottom:6px; }
+.info-title { font-family:'Syne',sans-serif; font-weight:800; font-size:16px; color:var(--purple-light); margin-bottom:4px; }
+.info-badge { display:inline-flex; align-items:center; gap:5px; background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.3); color:var(--gold); font-size:11px; font-weight:700; letter-spacing:0.5px; padding:3px 10px; border-radius:40px; margin-top:6px; }
+.info-list { display:flex; flex-direction:column; gap:8px; margin-bottom:14px; }
+.info-item { display:flex; gap:10px; align-items:flex-start; background:var(--surface); border:1px solid var(--border); border-radius:11px; padding:10px 12px; }
+.info-item-icon { font-size:16px; flex-shrink:0; line-height:1.3; }
+.info-item-text { font-size:11.5px; color:var(--muted2); font-weight:300; line-height:1.5; }
+.info-item-text strong { color:var(--text); font-weight:500; display:block; margin-bottom:1px; }
+
+/* Screen schedule */
+.s-schedule { padding:44px 20px 28px; display:flex; flex-direction:column; min-height:100%; }
+.sched-title { font-family:'Syne',sans-serif; font-weight:800; font-size:16px; margin-bottom:3px; }
+.sched-sub { font-size:11px; color:var(--muted2); font-weight:300; margin-bottom:12px; }
+.sim-progress { height:2px; background:var(--border); border-radius:2px; overflow:hidden; margin-bottom:14px; }
+.sim-progress-bar { height:100%; background:linear-gradient(90deg,var(--purple),var(--pink)); border-radius:2px; transition:width .4s ease; }
+.cal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+.cal-month { font-family:'Syne',sans-serif; font-weight:700; font-size:12px; }
+.cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; margin-bottom:12px; }
+.cal-day-header { font-size:8px; font-weight:600; letter-spacing:0.5px; text-align:center; color:var(--muted); padding:3px 0; text-transform:uppercase; }
+.cal-day { aspect-ratio:1; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:500; cursor:pointer; border:1px solid transparent; transition:all .15s; }
+.cal-day:hover:not(.empty):not(.past) { background:var(--purple-glow); border-color:var(--border2); }
+.cal-day.empty { opacity:0; pointer-events:none; }
+.cal-day.past { color:var(--muted); opacity:0.35; pointer-events:none; }
+.cal-day.available { color:var(--text); }
+.cal-day.selected { background:var(--purple); color:#fff; border-color:var(--purple); box-shadow:0 0 10px rgba(139,92,246,0.4); }
+.cal-day.today { border-color:var(--purple-light); color:var(--purple-light); font-weight:700; }
+.time-section { margin-bottom:12px; }
+.time-label { font-size:10px; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; color:var(--muted); margin-bottom:7px; }
+.time-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; }
+.time-slot { padding:7px 2px; border-radius:9px; text-align:center; font-size:11px; font-weight:500; cursor:pointer; background:var(--surface); border:1px solid var(--border); transition:all .15s; color:var(--muted2); }
+.time-slot:hover:not(.taken) { border-color:var(--purple-light); color:var(--purple-light); background:var(--purple-glow); }
+.time-slot.taken { opacity:0.3; pointer-events:none; text-decoration:line-through; }
+.time-slot.selected { background:var(--purple-glow); border-color:var(--purple); color:var(--purple-light); font-weight:600; }
+#schedBtn { display:none; margin-top:12px; }
+
+/* Screen success */
+.s-success { padding:44px 20px 28px; display:flex; flex-direction:column; align-items:center; text-align:center; min-height:100%; }
+.success-anim { width:76px; height:76px; border-radius:50%; background:linear-gradient(135deg,var(--purple),var(--pink)); display:flex; align-items:center; justify-content:center; font-size:34px; margin:10px auto 16px; box-shadow:0 0 40px rgba(139,92,246,0.5); animation:popIn .6s cubic-bezier(.175,.885,.32,1.275); flex-shrink:0; }
+.suc-title { font-family:'Syne',sans-serif; font-weight:800; font-size:19px; margin-bottom:6px; }
+.suc-sub { font-size:12px; color:var(--muted2); font-weight:300; margin-bottom:16px; line-height:1.55; }
+.booking-card { background:var(--surface); border:1px solid var(--border2); border-radius:14px; width:100%; padding:14px; text-align:left; margin-bottom:16px; }
+.booking-row { display:flex; align-items:center; gap:10px; padding:7px 0; }
+.booking-row:not(:last-child) { border-bottom:1px solid var(--border); }
+.booking-icon { font-size:15px; width:22px; text-align:center; flex-shrink:0; }
+.booking-key { font-size:9px; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; color:var(--muted); }
+.booking-val { font-size:12px; font-weight:500; color:var(--text); }
+
+/* Sim controls */
+.sim-controls { flex:1; min-width:240px; display:flex; flex-direction:column; gap:12px; }
+.sim-step-btn { display:flex; align-items:center; gap:14px; padding:16px 18px; background:var(--surface); border:1.5px solid var(--border); border-radius:12px; cursor:pointer; transition:all .2s; text-align:left; }
+.sim-step-btn:hover { border-color:var(--border2); background:var(--surface2); }
+.sim-step-btn.active { border-color:var(--purple); background:var(--purple-glow); }
+.sim-step-btn.done { border-color:var(--border2); opacity:0.6; }
+.step-num { width:28px; height:28px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; background:var(--surface2); color:var(--muted); border:1.5px solid var(--border); transition:all .2s; }
+.sim-step-btn.active .step-num { background:var(--purple); color:#fff; border-color:var(--purple); box-shadow:0 0 10px rgba(139,92,246,0.4); }
+.sim-step-btn.done .step-num { background:rgba(45,212,176,0.15); color:var(--teal); border-color:rgba(45,212,176,0.4); }
+.step-title { font-family:'Syne',sans-serif; font-weight:700; font-size:13px; margin-bottom:2px; }
+.step-desc { font-size:11px; color:var(--muted); font-weight:300; }
+.sim-step-btn.active .step-title { color:var(--purple-light); }
+.sim-restart { background:none; border:1.5px solid var(--border); border-radius:10px; padding:10px 16px; color:var(--muted); font-size:12px; cursor:pointer; transition:all .2s; font-family:'DM Sans',sans-serif; font-weight:500; margin-top:4px; }
+.sim-restart:hover { border-color:var(--border2); color:var(--muted2); }
+.sim-label { font-family:'Syne',sans-serif; font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+
+footer { border-top:1px solid var(--border); padding:32px 40px; max-width:960px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; color:var(--muted); font-size:13px; position:relative; z-index:1; }
+footer strong { color:var(--text); font-weight:500; }
+
+.fade-up { opacity:0; transform:translateY(20px); animation:fadein .6s forwards; }
+@keyframes fadein { to { opacity:1; transform:translateY(0); } }
+
+@media (max-width:640px) {
+  nav { padding:0 20px; } .nav-links { display:none; }
+  section { padding:60px 20px; } .hero { padding:80px 20px 60px; } h1 { font-size:36px; }
+  .impact-grid,.solution-grid,.sobre-grid { grid-template-columns:1fr; }
+  .ideal-flow { grid-template-columns:1fr; gap:16px; }
+  .ideal-step:not(:last-child)::after { content:'↓'; right:auto; top:auto; bottom:-20px; left:50%; transform:translateX(-50%); }
+  .sim-wrapper { flex-direction:column; align-items:center; }
+  footer { flex-direction:column; gap:10px; text-align:center; }
+}
+</style>
+</head>
+<body>
+<div class="blob1"></div>
+<div class="blob2"></div>
+
+<nav>
+  <div class="nav-logo">Gerar <em>×</em> Wise Up Live</div>
+  <div class="nav-links">
+    <a href="#problema">Problema</a>
+    <a href="#simulador">Simulador</a>
+    <a href="#solucao">Solução</a>
+    <a href="#resultado">Resultado</a>
+  </div>
+</nav>
+
+<div class="hero fade-up">
+  <div class="hero-tag"><span class="dot"></span>Projeto Jovem Aprendiz · Gerar 2026</div>
+  <h1>Por que os alunos<span class="line2">não respondem?</span></h1>
+  <p class="hero-desc">Uma análise do gargalo no processo de Onboarding Live e <strong>duas propostas concretas</strong> para aumentar a taxa de resposta e reduzir o retrabalho da equipe.</p>
+  <div class="hero-meta">
+    <div class="meta-item"><div class="meta-label">Setor</div><div class="meta-value">Onboarding Live</div></div>
+    <div class="meta-item"><div class="meta-label">Início</div><div class="meta-value">17 de março de 2026</div></div>
+    <div class="meta-item"><div class="meta-label">Apresentação</div><div class="meta-value">17 de abril de 2026</div></div>
+  </div>
+</div>
+
+<section id="problema">
+  <div class="section-num">01 — O Problema</div>
+  <h2>O aluno chega <span class="p">frio</span></h2>
+  <p class="lead">O processo passa por vários pontos antes de chegar ao Onboarding — mas nenhum deles <strong>prepara o aluno para responder</strong>.</p>
+  <div class="problem-flow">
+    <div class="flow-step"><div class="flow-left"><div class="flow-icon ok">💳</div><div class="flow-connector"></div></div><div class="flow-content"><div class="flow-title">Aluno realiza o pagamento</div><div class="flow-desc">Compra feita via site ou pelo time comercial. Aluno pagou e está animado.</div></div></div>
+    <div class="flow-step"><div class="flow-left"><div class="flow-icon ok">📢</div><div class="flow-connector"></div></div><div class="flow-content"><div class="flow-title">Comercial encerra o contato</div><div class="flow-desc">O time de vendas fecha o negócio e passa o contato para o Onboarding. Nenhuma orientação sobre próximos passos é dada ao aluno.</div></div></div>
+    <div class="flow-step"><div class="flow-left"><div class="flow-icon limbo">⏳</div><div class="flow-connector"></div></div><div class="flow-content"><div class="flow-title">Aluno fica "no limbo"</div><div class="flow-desc">Horas ou dias se passam. O aluno não sabe o que vai acontecer, esfria o entusiasmo e começa a ignorar mensagens desconhecidas.</div></div></div>
+    <div class="flow-step"><div class="flow-left"><div class="flow-icon problem">💬</div></div><div class="flow-content"><div class="flow-title">Onboarding envia a mensagem de boas-vindas</div><div class="flow-desc">A equipe manda a mensagem solicitando horário — mas o aluno não reconhece o número, não lembra que era esperado um contato, e <strong>não responde</strong>.</div></div></div>
+  </div>
+  <div class="problem-card">
+    <div class="problem-icon">⚠️</div>
+    <div><div class="problem-title">O gargalo está antes do nosso contato</div><div class="problem-body">O problema não é a mensagem em si — é que o aluno <strong>não foi preparado para recebê-la</strong>. Sem uma ponte entre o pagamento e o Onboarding, a mensagem chega como "spam". O resultado é retrabalho: múltiplas tentativas de contato, tempo perdido e alunos que somem antes mesmo de começar.</div></div>
+  </div>
+</section>
+
+<section>
+  <div class="section-num">02 — Impacto Real</div>
+  <h2>O que isso gera no <span class="pk">dia a dia</span></h2>
+  <p class="lead">Cada aluno sem retorno vira um ciclo de tentativas que consome tempo e energia da equipe.</p>
+  <div class="impact-grid">
+    <div class="impact-card"><div class="impact-num p">3–5×</div><div class="impact-label"><strong>Tentativas de contato</strong>por aluno que não responde o primeiro contato</div></div>
+    <div class="impact-card"><div class="impact-num t">⏱️</div><div class="impact-label"><strong>Tempo desperdiçado</strong>reescrevendo mensagens para alunos que já poderiam estar agendados</div></div>
+    <div class="impact-card"><div class="impact-num pk">📉</div><div class="impact-label"><strong>Queda de engajamento</strong>quanto mais demora, menor a chance do aluno comparecer à Aula Zero</div></div>
+  </div>
+</section>
+
+<!-- SIMULATOR -->
+<section id="simulador">
+  <div class="section-num">03 — Simulador Interativo</div>
+  <h2>Veja a solução <span class="p">na prática</span></h2>
+  <p class="lead">Simule a jornada completa do aluno — do pagamento ao agendamento da Aula Zero — com a nova proposta implementada.</p>
+
+  <div class="sim-wrapper">
+    <!-- PHONE -->
+    <div class="phone-shell">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+
+        <!-- TELA 1: Pagamento -->
+        <div class="sim-screen active" id="screen-0">
+          <div style="padding:44px 20px 28px;display:flex;flex-direction:column;align-items:center;text-align:center;min-height:100%;">
+            <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:var(--purple-light);letter-spacing:1px;text-transform:uppercase;margin-bottom:20px;">🎓 Wise Up Live</div>
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;width:100%;padding:16px;margin-bottom:14px;text-align:left;">
+              <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Seu pedido</div>
+              <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;margin-bottom:3px;">Curso de Inglês — Plano Anual</div>
+              <div style="font-size:11px;color:var(--muted2);">Acesso completo · Aulas ao vivo</div>
+              <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:11px;color:var(--muted);">12x sem juros</span>
+                <span style="font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:var(--purple-light);">R$ 197<span style="font-size:12px;font-weight:400;color:var(--muted)">/mês</span></span>
+              </div>
+            </div>
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;width:100%;padding:14px;margin-bottom:20px;text-align:left;">
+              <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">Pagamento</div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <div style="width:32px;height:20px;background:linear-gradient(135deg,#1a1fcf,#eb001b);border-radius:4px;flex-shrink:0;"></div>
+                <span style="font-size:12px;color:var(--muted2);">•••• •••• •••• 4242</span>
+              </div>
+              <div style="font-size:11px;color:var(--muted);">Total: R$ 2.364,00 / ano</div>
+            </div>
+            <button class="sim-btn primary" onclick="goNext(event,0)">✓ &nbsp;Confirmar Pagamento</button>
+          </div>
+        </div>
+
+        <!-- TELA 2: Confirmação de pagamento + WhatsApp -->
+        <div class="sim-screen" id="screen-1">
+          <div style="padding:44px 20px 28px;display:flex;flex-direction:column;align-items:center;text-align:center;">
+            <div style="width:68px;height:68px;border-radius:50%;background:rgba(45,212,176,0.12);border:2px solid var(--teal);display:flex;align-items:center;justify-content:center;font-size:28px;margin:8px auto 14px;animation:popIn .5s cubic-bezier(.175,.885,.32,1.275);">✅</div>
+            <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:18px;margin-bottom:6px;">Pagamento confirmado!</div>
+            <div style="font-size:12px;color:var(--muted2);font-weight:300;margin-bottom:18px;line-height:1.5;">Sua matrícula está garantida. Você já recebeu uma mensagem no WhatsApp! 🎉</div>
+            <!-- mensagem WhatsApp -->
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;width:100%;padding:12px 14px;text-align:left;margin-bottom:16px;">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+                <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--pink));display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;">🎓</div>
+                <div>
+                  <div style="font-size:11px;font-weight:600;color:var(--purple-light);">Wise Up Live — Onboarding</div>
+                  <div style="font-size:10px;color:var(--teal);">WhatsApp Oficial ✓</div>
+                </div>
+                <div style="font-size:10px;color:var(--muted);margin-left:auto;">agora</div>
+              </div>
+              <div style="font-size:11.5px;color:var(--muted2);line-height:1.6;font-weight:300;">
+                Olá! 👋 Seja bem-vindo(a) à <strong style="color:var(--text);font-weight:500;">Wise Up Live</strong>!<br><br>
+                Seu pagamento foi confirmado ✅. O próximo passo é agendar sua <strong style="color:var(--text);font-weight:500;">Aula Zero</strong> — uma conversa rápida de apenas <strong style="color:var(--gold);font-weight:600;">5 minutos</strong> para te apresentar tudo.<br><br>
+                Toque no botão abaixo para escolher o melhor horário 👇
+              </div>
+            </div>
+            <button class="sim-btn primary" onclick="goNext(event,1)">📅 &nbsp;Agendar minha Aula Zero</button>
+          </div>
+        </div>
+
+        <!-- TELA 3: O que é a Aula Zero -->
+        <div class="sim-screen" id="screen-2">
+          <div style="padding:44px 20px 28px;display:flex;flex-direction:column;">
+            <div style="background:linear-gradient(135deg,rgba(139,92,246,0.15),rgba(217,70,168,0.1));border:1px solid var(--border2);border-radius:14px;padding:16px;margin-bottom:12px;text-align:center;">
+              <div style="font-size:30px;margin-bottom:8px;">🎓</div>
+              <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:var(--purple-light);margin-bottom:4px;">O que é a Aula Zero?</div>
+              <div style="font-size:11px;color:var(--muted2);font-weight:300;">Antes de agendar, saiba o que esperar</div>
+              <div style="display:inline-flex;align-items:center;gap:5px;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.3);color:var(--gold);font-size:11px;font-weight:700;padding:3px 10px;border-radius:40px;margin-top:8px;">⏱️ Apenas 5 minutinhos!</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+              <div style="display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:10px 12px;">
+                <span style="font-size:16px;flex-shrink:0;">👋</span>
+                <div style="font-size:11.5px;color:var(--muted2);font-weight:300;line-height:1.5;"><strong style="color:var(--text);font-weight:500;display:block;margin-bottom:1px;">Boas-vindas personalizadas</strong>Um professor vai entender seu nível e seus objetivos com o inglês.</div>
+              </div>
+              <div style="display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:10px 12px;">
+                <span style="font-size:16px;flex-shrink:0;">💻</span>
+                <div style="font-size:11.5px;color:var(--muted2);font-weight:300;line-height:1.5;"><strong style="color:var(--text);font-weight:500;display:block;margin-bottom:1px;">Tour pela plataforma</strong>Você vai ver como funciona a sala de aula virtual e o Zoom.</div>
+              </div>
+              <div style="display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:10px 12px;">
+                <span style="font-size:16px;flex-shrink:0;">📅</span>
+                <div style="font-size:11.5px;color:var(--muted2);font-weight:300;line-height:1.5;"><strong style="color:var(--text);font-weight:500;display:block;margin-bottom:1px;">Escolha seus horários fixos</strong>Defina os dias e horários das suas aulas semanais.</div>
+              </div>
+              <div style="display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:10px 12px;">
+                <span style="font-size:16px;flex-shrink:0;">🚀</span>
+                <div style="font-size:11.5px;color:var(--muted2);font-weight:300;line-height:1.5;"><strong style="color:var(--text);font-weight:500;display:block;margin-bottom:1px;">Pronto para começar!</strong>Após os 5 min, suas aulas já começam na semana seguinte.</div>
+              </div>
+            </div>
+            <button class="sim-btn primary" onclick="goNext(event,2)">Escolher meu horário →</button>
+          </div>
+        </div>
+
+        <!-- TELA 4: Agendamento (calendário + horários) -->
+        <div class="sim-screen" id="screen-3">
+          <div style="padding:44px 20px 28px;display:flex;flex-direction:column;">
+            <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:16px;margin-bottom:3px;">📅 Agendar Aula Zero</div>
+            <div style="font-size:11px;color:var(--muted2);font-weight:300;margin-bottom:12px;">Seg–Sex · 09h às 21h · Duração: 5 min</div>
+
+            <!-- barra de progresso -->
+            <div style="height:2px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:14px;">
+              <div id="schedProgress" style="height:100%;background:linear-gradient(90deg,var(--purple),var(--pink));border-radius:2px;transition:width .4s ease;width:0%;"></div>
+            </div>
+
+            <!-- calendário -->
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:12px;" id="calMonthLabel">Abril 2026</div>
+            </div>
+            <div id="calGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:12px;"></div>
+
+            <!-- horários (oculto até clicar no dia) -->
+            <div id="timeSection" style="display:none;margin-bottom:12px;">
+              <div style="font-size:10px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Horários disponíveis</div>
+              <div id="timeGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;"></div>
+            </div>
+
+            <!-- botão confirmar (oculto até escolher horário) -->
+            <button class="sim-btn primary" id="schedBtn" style="display:none;" onclick="confirmarAgendamento(event)">Confirmar agendamento ✓</button>
+          </div>
+        </div>
+
+        <!-- TELA 5: Confirmação do agendamento (estilo igual confirmação de pgto) -->
+        <div class="sim-screen" id="screen-4">
+          <div style="padding:44px 20px 28px;display:flex;flex-direction:column;align-items:center;text-align:center;">
+            <div style="width:68px;height:68px;border-radius:50%;background:rgba(139,92,246,0.15);border:2px solid var(--purple-light);display:flex;align-items:center;justify-content:center;font-size:28px;margin:8px auto 14px;animation:popIn .5s cubic-bezier(.175,.885,.32,1.275);">🗓️</div>
+            <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:18px;margin-bottom:6px;">Aula Zero agendada!</div>
+            <div style="font-size:12px;color:var(--muted2);font-weight:300;margin-bottom:18px;line-height:1.5;">Perfeito! Sua aula está confirmada. Você receberá um lembrete 24h antes 🎉</div>
+            <!-- mensagem WhatsApp de confirmação do agendamento -->
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;width:100%;padding:12px 14px;text-align:left;margin-bottom:16px;">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+                <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--pink));display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;">🎓</div>
+                <div>
+                  <div style="font-size:11px;font-weight:600;color:var(--purple-light);">Wise Up Live — Onboarding</div>
+                  <div style="font-size:10px;color:var(--teal);">WhatsApp Oficial ✓</div>
+                </div>
+                <div style="font-size:10px;color:var(--muted);margin-left:auto;">agora</div>
+              </div>
+              <div style="font-size:11.5px;color:var(--muted2);line-height:1.6;font-weight:300;">
+                Sua <strong style="color:var(--text);font-weight:500;">Aula Zero</strong> foi agendada com sucesso! ✅<br><br>
+                📅 <strong style="color:var(--text);font-weight:500;" id="wppDate">—</strong><br>
+                🕐 <strong style="color:var(--text);font-weight:500;" id="wppTime">—</strong><br>
+                ⏱️ Duração: <strong style="color:var(--gold);font-weight:600;">5 minutos</strong><br>
+                💻 Online via <strong style="color:var(--text);font-weight:500;">Zoom</strong><br><br>
+                Te enviaremos o link da sala 1h antes. Qualquer dúvida, é só chamar aqui! 😊
+              </div>
+            </div>
+            <button class="sim-btn primary" onclick="restartSim()">↺ &nbsp;Reiniciar simulação</button>
+          </div>
+        </div>
+
+      </div><!-- /phone-screen -->
+    </div><!-- /phone-shell -->
+
+    <!-- CONTROLES LATERAIS -->
+    <div class="sim-controls">
+      <div class="sim-label">Etapas da jornada</div>
+      <div class="sim-step-btn active" id="ctrl-0" onclick="goToScreen(0)">
+        <div class="step-num" id="snum-0">1</div>
+        <div class="step-info"><div class="step-title">Pagamento</div><div class="step-desc">Aluno finaliza a compra</div></div>
+      </div>
+      <div class="sim-step-btn" id="ctrl-1" onclick="goToScreen(1)">
+        <div class="step-num" id="snum-1">2</div>
+        <div class="step-info"><div class="step-title">Confirmação + WhatsApp</div><div class="step-desc">Mensagem automática de boas-vindas</div></div>
+      </div>
+      <div class="sim-step-btn" id="ctrl-2" onclick="goToScreen(2)">
+        <div class="step-num" id="snum-2">3</div>
+        <div class="step-info"><div class="step-title">O que é a Aula Zero?</div><div class="step-desc">Explicação: 5 min, sem mistério</div></div>
+      </div>
+      <div class="sim-step-btn" id="ctrl-3" onclick="goToScreen(3)">
+        <div class="step-num" id="snum-3">4</div>
+        <div class="step-info"><div class="step-title">Escolher data e horário</div><div class="step-desc">Seg–Sex · 09h–21h</div></div>
+      </div>
+      <div class="sim-step-btn" id="ctrl-4" onclick="goToScreen(4)">
+        <div class="step-num" id="snum-4">5</div>
+        <div class="step-info"><div class="step-title">Aula Zero confirmada! 🎉</div><div class="step-desc">WhatsApp com todos os detalhes</div></div>
+      </div>
+      <button class="sim-restart" onclick="restartSim()">↺ Reiniciar simulação</button>
+    </div>
+  </div>
+</section>
+
+<section id="solucao">
+  <div class="section-num">04 — A Solução</div>
+  <h2>Duas propostas para <span class="p">fechar a lacuna</span></h2>
+  <p class="lead">Não é necessário criar nada do zero — é sobre <strong>encaixar a peça que está faltando</strong> no processo.</p>
+  <div class="solution-grid">
+    <div class="solution-card sol-a">
+      <div class="sol-tag">Proposta A — Processo</div>
+      <div class="sol-title">Comercial apresenta o Onboarding na hora da venda</div>
+      <div class="sol-desc">O time de vendas já tem o aluno animado. <strong>Aproveitar esse momento</strong> para apresentar o próximo passo elimina o "limbo".</div>
+      <div class="sol-steps">
+        <div class="sol-step"><div class="sol-step-num">1</div><div class="sol-step-text"><strong>Script de encerramento:</strong> comercial avisa que o Onboarding vai entrar em contato</div></div>
+        <div class="sol-step"><div class="sol-step-num">2</div><div class="sol-step-text"><strong>Apresenta o número</strong> que vai fazer o contato — aluno salva na hora</div></div>
+        <div class="sol-step"><div class="sol-step-num">3</div><div class="sol-step-text"><strong>Prazo claro:</strong> "você vai receber em até 24h" — aluno fica atento</div></div>
+      </div>
+    </div>
+    <div class="solution-card sol-b">
+      <div class="sol-tag">Proposta B — Tecnologia</div>
+      <div class="sol-title">Agendamento automático logo após o pagamento</div>
+      <div class="sol-desc"><strong>Assim que o pagamento é confirmado</strong>, o aluno já recebe o link para escolher o horário — como demonstrado no simulador acima.</div>
+      <div class="sol-steps">
+        <div class="sol-step"><div class="sol-step-num">1</div><div class="sol-step-text"><strong>Tela pós-pagamento</strong> redireciona para o calendário de horários</div></div>
+        <div class="sol-step"><div class="sol-step-num">2</div><div class="sol-step-text"><strong>WhatsApp automático</strong> com confirmação e link do Zoom</div></div>
+        <div class="sol-step"><div class="sol-step-num">3</div><div class="sol-step-text"><strong>Lembrete automático</strong> 24h e 1h antes da aula</div></div>
+      </div>
+    </div>
+  </div>
+  <h2 style="margin-top:64px;font-size:22px;">Fluxo <span class="t">ideal</span> com as propostas</h2>
+  <div class="ideal-flow" style="margin-top:32px">
+    <div class="ideal-step"><div class="ideal-icon-wrap">💳</div><div class="ideal-step-label">Pagamento</div><div class="ideal-step-sub">Aluno fecha a compra</div></div>
+    <div class="ideal-step"><div class="ideal-icon-wrap highlight">🔗<span class="new-badge">NOVO</span></div><div class="ideal-step-label">Ponte</div><div class="ideal-step-sub">Comercial apresenta ou sistema redireciona</div></div>
+    <div class="ideal-step"><div class="ideal-icon-wrap highlight">📅<span class="new-badge">NOVO</span></div><div class="ideal-step-label">Agendamento</div><div class="ideal-step-sub">Aluno já escolhe horário</div></div>
+    <div class="ideal-step"><div class="ideal-icon-wrap">💬</div><div class="ideal-step-label">Onboarding</div><div class="ideal-step-sub">Confirma e envia boas‑vindas</div></div>
+    <div class="ideal-step"><div class="ideal-icon-wrap">🎓</div><div class="ideal-step-label">Aula Zero</div><div class="ideal-step-sub">Aluno comparece e começa</div></div>
+  </div>
+</section>
+
+<section id="resultado">
+  <div class="section-num">05 — Resultado Esperado</div>
+  <h2>O que <span class="t">melhora</span> com a mudança</h2>
+  <p class="lead">Mudanças de processo simples, com impacto direto no dia a dia.</p>
+  <div class="result-list">
+    <div class="result-item"><div class="result-emoji">📬</div><div><div class="result-title">Mais alunos respondendo no primeiro contato</div><div class="result-desc">Com a expectativa criada, o aluno reconhece a mensagem e responde sem tentativas repetidas.</div></div></div>
+    <div class="result-item"><div class="result-emoji">⏰</div><div><div class="result-title">Menos retrabalho para a equipe de Onboarding</div><div class="result-desc">Sem 3 a 5 tentativas por aluno, o tempo liberado vai para quem precisa de atenção especial.</div></div></div>
+    <div class="result-item"><div class="result-emoji">🎯</div><div><div class="result-title">Aluno engajado desde o início</div><div class="result-desc">Quem chega à Aula Zero já informado tem mais chances de concluir e aproveitar o curso.</div></div></div>
+    <div class="result-item"><div class="result-emoji">🤝</div><div><div class="result-title">Integração entre Comercial e Onboarding</div><div class="result-desc">As duas equipes trabalham conectadas, cada uma cuidando de um momento da jornada do aluno.</div></div></div>
+  </div>
+</section>
+
+<section>
+  <div class="section-num">06 — Sobre o Projeto</div>
+  <h2>Quem está <span class="pk">por trás</span></h2>
+  <p class="lead">Um olhar de dentro, de quem vive o processo todos os dias.</p>
+  <div class="sobre-grid">
+    <div class="sobre-card"><div class="sobre-title">A observação</div><div class="sobre-body"><p>Este projeto nasceu de uma dificuldade real: perceber que o maior obstáculo para realizar a Aula Zero com novos alunos não era o conteúdo, nem a mensagem — era o silêncio.</p><p>Alunos que pagaram, demonstraram interesse, e simplesmente pararam de responder. O problema estava no processo, não no aluno.</p></div></div>
+    <div class="sobre-card"><div class="sobre-title">O que já funciona bem</div><div class="sobre-body"><p>O fluxo de Onboarding depois que o aluno responde é bem estruturado: Aula Zero, envio de documento, registro na Shuri, organização no Drive — tudo tem seu lugar.</p><p>A proposta não é reinventar o processo, mas <strong>preencher a lacuna</strong> entre o pagamento e o primeiro contato.</p></div></div>
+    <div class="sobre-card"><div class="sobre-title">Área de impacto</div><div class="tag-row"><span class="tag p">Onboarding Live</span><span class="tag p">Comercial</span><span class="tag t">Processo</span><span class="tag t">Automação</span><span class="tag g">Experiência do aluno</span></div></div>
+    <div class="sobre-card"><div class="sobre-title">Programa</div><div class="sobre-body"><p><strong>Projeto Jovem Aprendiz — Gerar 2026</strong></p><p>Desenvolvido no setor de Onboarding da Wise Up Live, com início em 17 de março e apresentação à banca em 17 de abril de 2026.</p></div></div>
+  </div>
+</section>
+
+<footer>
+  <div>Projeto Gerar 2026 · <strong>Wise Up Live — Onboarding</strong></div>
+  <div>17 mar → 17 abr 2026</div>
+</footer>
+
+<script>
+// ── STATE ──
+let currentScreen = 0, maxReached = 0;
+let selectedDay = null, selectedDayEl = null, selectedTime = null;
+
+// ── CALENDÁRIO: Abril 2026, começa Quarta (offset 3) ──
+const START_OFFSET = 3, DAYS_IN_MONTH = 30, TODAY = 18;
+
+function getDow(day) { return (START_OFFSET + day - 1) % 7; } // 0=Dom…6=Sáb
+function isWeekday(day) { const d = getDow(day); return d >= 1 && d <= 5; }
+
+// Todos horários Seg–Sex 09h–21h
+const ALL_TIMES = ['09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00','21:00'];
+
+// Alguns horários "ocupados" para dar realismo
+const BUSY = {
+  21:['09:00','11:00','14:00'], 22:['10:00','15:00','18:00'],
+  23:['09:00','13:00','21:00'], 24:['10:00','16:00'],
+  25:['11:00','17:00','19:00'], 28:['09:00','14:00','20:00'],
+  29:['10:00','12:00','18:00'], 30:['11:00','15:00','21:00'],
+};
+
+const DOW_NAMES = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+
+function buildCalendar() {
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+  ['D','S','T','Q','Q','S','S'].forEach(d => {
+    const h = document.createElement('div');
+    h.style.cssText = 'font-size:8px;font-weight:700;letter-spacing:.5px;text-align:center;color:var(--muted);padding:3px 0;text-transform:uppercase;';
+    h.textContent = d; grid.appendChild(h);
+  });
+  for (let i = 0; i < START_OFFSET; i++) grid.appendChild(document.createElement('div'));
+  for (let d = 1; d <= DAYS_IN_MONTH; d++) {
+    const el = document.createElement('div');
+    el.textContent = d;
+    el.style.cssText = 'aspect-ratio:1;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;border:1px solid transparent;transition:all .15s;';
+    const wk = isWeekday(d), past = d < TODAY;
+    if (past) { el.style.color='var(--muted)'; el.style.opacity='.35'; }
+    else if (!wk) { el.style.color='var(--muted)'; el.style.opacity='.25'; el.title='Fim de semana'; }
+    else {
+      el.style.color='var(--text)'; el.style.cursor='pointer';
+      if (d === TODAY) { el.style.borderColor='var(--purple-light)'; el.style.color='var(--purple-light)'; el.style.fontWeight='700'; }
+      el.addEventListener('mouseover',()=>{ if(el!==selectedDayEl){ el.style.background='var(--purple-glow)';el.style.borderColor='var(--border2)'; }});
+      el.addEventListener('mouseout', ()=>{ if(el!==selectedDayEl){ el.style.background='';el.style.borderColor=d===TODAY?'var(--purple-light)':'transparent'; }});
+      el.addEventListener('click', ()=>selectDay(d, el));
+    }
+    grid.appendChild(el);
+  }
+}
+
+function selectDay(d, el) {
+  if (selectedDayEl) {
+    selectedDayEl.style.background=''; selectedDayEl.style.color='var(--text)';
+    selectedDayEl.style.borderColor= getDow(selectedDay)===0?'transparent':'transparent';
+    selectedDayEl.style.boxShadow='';
+  }
+  selectedDay=d; selectedDayEl=el; selectedTime=null;
+  el.style.background='var(--purple)'; el.style.color='#fff';
+  el.style.borderColor='var(--purple)'; el.style.boxShadow='0 0 10px rgba(139,92,246,.4)';
+  document.getElementById('schedProgress').style.width='50%';
+  buildTimes(d);
+  document.getElementById('timeSection').style.display='block';
+  document.getElementById('schedBtn').style.display='none';
+  setTimeout(()=>{ document.getElementById('timeSection').scrollIntoView({behavior:'smooth',block:'nearest'}); },120);
+}
+
+function buildTimes(d) {
+  const grid = document.getElementById('timeGrid'); grid.innerHTML='';
+  const busy = BUSY[d]||[];
+  ALL_TIMES.forEach(t => {
+    const el = document.createElement('div');
+    el.textContent = t;
+    if (busy.includes(t)) {
+      el.style.cssText='padding:7px 2px;border-radius:9px;text-align:center;font-size:11px;font-weight:500;background:var(--surface);border:1px solid var(--border);color:var(--muted);opacity:.3;text-decoration:line-through;';
+    } else {
+      el.style.cssText='padding:7px 2px;border-radius:9px;text-align:center;font-size:11px;font-weight:500;background:var(--surface);border:1px solid var(--border);color:var(--muted2);cursor:pointer;transition:all .15s;';
+      el.addEventListener('mouseover',()=>{ if(selectedTime!==t){el.style.borderColor='var(--purple-light)';el.style.color='var(--purple-light)';el.style.background='var(--purple-glow)';}});
+      el.addEventListener('mouseout', ()=>{ if(selectedTime!==t){el.style.borderColor='var(--border)';el.style.color='var(--muted2)';el.style.background='var(--surface)';}});
+      el.addEventListener('click', ()=>selectTime(t,el));
+    }
+    grid.appendChild(el);
+  });
+}
+
+function selectTime(t, el) {
+  document.querySelectorAll('#timeGrid div').forEach(x=>{
+    if(!x.style.textDecoration.includes('line-through')){
+      x.style.background='var(--surface)';x.style.borderColor='var(--border)';x.style.color='var(--muted2)';x.style.fontWeight='500';
+    }
+  });
+  selectedTime=t;
+  el.style.background='var(--purple-glow)'; el.style.borderColor='var(--purple)';
+  el.style.color='var(--purple-light)'; el.style.fontWeight='700';
+  document.getElementById('schedProgress').style.width='100%';
+  document.getElementById('schedBtn').style.display='block';
+  setTimeout(()=>{ document.getElementById('schedBtn').scrollIntoView({behavior:'smooth',block:'nearest'}); },80);
+}
+
+// ── NAVEGAÇÃO ──
+function goNext(e, from) {
+  addRipple(e);
+  transitionTo(from, from+1);
+  if(from+1>maxReached) maxReached=from+1;
+  updateControls();
+}
+
+function confirmarAgendamento(e) {
+  if(!selectedDay||!selectedTime) return;
+  addRipple(e);
+  const dow = DOW_NAMES[getDow(selectedDay)];
+  document.getElementById('wppDate').textContent = `${selectedDay} de abril de 2026 (${dow})`;
+  document.getElementById('wppTime').textContent = selectedTime;
+  transitionTo(3, 4);
+  if(4>maxReached) maxReached=4;
+  updateControls();
+}
+
+function transitionTo(from, to) {
+  const prev = document.getElementById('screen-'+from);
+  prev.classList.remove('active'); prev.classList.add('exit');
+  setTimeout(()=>prev.classList.remove('exit'),400);
+  currentScreen=to;
+  const next = document.getElementById('screen-'+to);
+  next.classList.add('active'); next.scrollTop=0;
+}
+
+function goToScreen(n) {
+  if(n>maxReached||n===currentScreen) return;
+  transitionTo(currentScreen,n); updateControls();
+}
+
+function updateControls() {
+  for(let i=0;i<=4;i++){
+    const btn=document.getElementById('ctrl-'+i), num=document.getElementById('snum-'+i);
+    btn.classList.remove('active','done');
+    if(i===currentScreen) btn.classList.add('active');
+    else if(i<currentScreen){ btn.classList.add('done'); num.textContent='✓'; }
+    else num.textContent=i+1;
+  }
+}
+
+function restartSim() {
+  currentScreen=0; maxReached=0; selectedDay=null; selectedDayEl=null; selectedTime=null;
+  for(let i=0;i<=4;i++){ const s=document.getElementById('screen-'+i); s.classList.remove('active','exit'); }
+  document.getElementById('screen-0').classList.add('active');
+  document.getElementById('schedProgress').style.width='0%';
+  document.getElementById('timeSection').style.display='none';
+  document.getElementById('schedBtn').style.display='none';
+  updateControls(); buildCalendar();
+}
+
+function addRipple(e) {
+  const btn=e.currentTarget, r=document.createElement('span');
+  r.classList.add('ripple');
+  const rect=btn.getBoundingClientRect(), size=Math.max(rect.width,rect.height)*2;
+  r.style.width=r.style.height=size+'px';
+  r.style.left=(e.clientX-rect.left-size/2)+'px';
+  r.style.top=(e.clientY-rect.top-size/2)+'px';
+  btn.appendChild(r); setTimeout(()=>r.remove(),600);
+}
+
+buildCalendar(); updateControls();
+</script>
+</body>
+</html>
